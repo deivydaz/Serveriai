@@ -1,6 +1,6 @@
 const express = require("express");
 const path = require("path");
-const GameDig = require("gamedig");
+const { GameDig } = require('gamedig');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
