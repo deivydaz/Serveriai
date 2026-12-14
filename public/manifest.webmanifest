@@ -1,0 +1,11 @@
+{
+  "name": "FRAGWATCH — CS 1.6 Monitor",
+  "short_name": "FRAGWATCH",
+  "description": "Profesionalus CS 1.6 serverių stebėjimas",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#080d16",
+  "theme_color": "#080d16",
+  "icons": [{"src":"/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
