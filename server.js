@@ -20,7 +20,7 @@ app.post("/api/query", async (req, res) => {
   try {
     const { host, port } = parseAddress(req.body?.address);
     const state = await GameDig.query({
-      type: "cs16", host, port,
+      type: "counterstrike16", host, port,
       socketTimeout: 3500, attemptTimeout: 5000, maxAttempts: 1
     });
     res.json({
