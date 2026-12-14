@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080d16">
+<meta name="description" content="CS 1.6 serverių stebėjimo valdymo skydelis">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.svg">
+<title>FRAGWATCH — CS 1.6 Monitor</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{color-scheme:dark;--bg:#080d16;--panel:#101927;--panel2:#131f2e;--line:#243448;--muted:#8293a8;--text:#edf4fc;--green:#73f0a6;--red:#ff687c;--cyan:#68c9f5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#193149 0,transparent 42%),var(--bg);color:var(--text);font-family:Manrope,system-ui,sans-serif;min-height:100vh}
+button,input{font:inherit}.shell{max-width:1180px;margin:auto;padding:30px 22px 55px}
+nav{display:flex;align-items:center;justify-content:space-between;padding-bottom:26px;border-bottom:1px solid rgba(130,147,168,.15);gap:15px}
+.brand{display:flex;align-items:center;gap:12px}.brandmark{height:42px;width:42px;border-radius:12px;background:linear-gradient(145deg,#9bffbe,#35ba78);color:#07150e;display:grid;place-items:center;font-weight:900;letter-spacing:-2px;box-shadow:0 7px 25px #45d48330}
+.brandname{font-weight:800;letter-spacing:1.4px;font-size:15px}.brandname span{color:var(--green)}.brandtag{color:var(--muted);font-size:10px;letter-spacing:2px;margin-top:3px}
+.navright{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:12px}.live-dot{width:7px;height:7px;background:var(--green);border-radius:50%;box-shadow:0 0 12px var(--green)}
+.hero{padding:34px 0 25px;display:flex;justify-content:space-between;align-items:end;gap:20px}.eyebrow{font-size:10px;letter-spacing:2.6px;color:var(--green);font-weight:800}.hero h1{font-size:clamp(28px,5vw,43px);letter-spacing:-1.8px;margin:8px 0 7px;line-height:1.12}.hero p{margin:0;color:var(--muted);font-size:13px}
+.clock{font:12px 'DM Mono',monospace;color:var(--muted);text-align:right;white-space:nowrap}.clock strong{display:block;color:var(--text);font-size:17px;font-weight:500;margin-bottom:5px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:4px 0 22px}.summary{background:linear-gradient(145deg,#142235,#0f1926);border:1px solid var(--line);border-radius:15px;padding:17px 19px;position:relative;overflow:hidden}.summary:after{content:"";position:absolute;width:90px;height:90px;border-radius:50%;right:-35px;top:-42px;background:#73f0a60c}.summary label{font-size:10px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;font-weight:700}.summary b{display:block;font-size:27px;letter-spacing:-1px;margin-top:7px}.summary small{color:var(--muted);font-size:11px}
+.addbar{display:flex;align-items:center;gap:10px;padding:10px;background:rgba(16,25,39,.9);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 40px #0002}.inputwrap{display:flex;align-items:center;gap:10px;flex:1;padding:0 9px}.inputwrap span{color:var(--green);font:18px 'DM Mono',monospace}.addbar input{width:100%;background:transparent;border:0;outline:0;color:var(--text);padding:9px 0;font-size:13px;min-width:0}.addbar input::placeholder{color:#66778c}
+.btn{border:0;border-radius:9px;padding:12px 17px;font-size:12px;font-weight:800;cursor:pointer;transition:.18s}.btn-primary{background:var(--green);color:#07150e}.btn-primary:hover{filter:brightness(1.08);transform:translateY(-1px)}.btn-quiet{background:#1a2a3d;color:#c8d6e6;border:1px solid #2a3d53}.btn-quiet:hover{background:#22364c}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;margin:28px 1px 13px;gap:12px}.sectionhead h2{font-size:15px;margin:0;letter-spacing:.1px}.sectionhead h2 span{color:var(--muted);font-weight:500}.updated{font:10px 'DM Mono',monospace;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.server{background:linear-gradient(145deg,#121e2d,#0e1723);border:1px solid var(--line);border-radius:15px;padding:17px;min-width:0;transition:border-color .2s,transform .2s}.server:hover{border-color:#456078;transform:translateY(-2px)}
+.server-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.server-title{font-weight:800;font-size:15px;line-height:1.4;overflow-wrap:anywhere}.server-ip{font:11px 'DM Mono',monospace;color:var(--muted);margin-top:5px}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:6px 9px;font-size:9px;font-weight:800;letter-spacing:1px;white-space:nowrap;background:#153a2a;color:var(--green)}.pill:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}.pill.off{background:#3b202b;color:var(--red)}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:17px 0 13px}.metric{background:#0b1420;border:1px solid #1d2b3c;border-radius:10px;padding:10px 11px}.metric strong{font:18px 'DM Mono',monospace;display:block;white-space:nowrap}.metric span{display:block;color:var(--muted);font-size:9px;letter-spacing:1px;text-transform:uppercase;margin-top:5px}
+.mapline{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 1px;border-top:1px solid #223044;border-bottom:1px solid #223044;font-size:11px}.mapline span{color:var(--muted)}.mapline b{font:11px 'DM Mono',monospace;color:#d8e5f2}
+.playerline{padding-top:12px;min-height:43px;color:#aebdce;font-size:11px;line-height:1.7;overflow-wrap:anywhere}.playerline .muted{color:var(--muted)}
+.cardfoot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}.checked{font:9px 'DM Mono',monospace;color:#687b91}.remove{background:transparent;border:0;color:#8d6270;font-size:10px;cursor:pointer;padding:5px}.remove:hover{color:var(--red)}
+.empty{grid-column:1/-1;text-align:center;border:1px dashed #2b3d51;border-radius:15px;padding:40px 15px;color:var(--muted);font-size:13px}.empty b{display:block;color:var(--text);font-size:15px;margin-bottom:7px}
+.note{margin-top:18px;color:#71839a;font-size:10px;line-height:1.7;text-align:center}
+@media(max-width:720px){.shell{padding:20px 14px 40px}.grid{grid-template-columns:1fr}.hero{align-items:flex-start}.clock{display:none}}
+@media(max-width:480px){nav{padding-bottom:18px}.navright{font-size:10px}.stats{gap:7px}.summary{padding:13px 12px}.summary b{font-size:23px}.summary label{font-size:9px}.addbar{flex-wrap:wrap}.inputwrap{flex-basis:100%}.addbar .btn{flex:1}.hero{padding-top:26px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<nav>
+ <div class="brand"><div class="brandmark">FW</div><div><div class="brandname">FRAG<span>WATCH</span></div><div class="brandtag">COUNTER-STRIKE 1.6 MONITOR</div></div></div>
+ <div class="navright"><i class="live-dot"></i> SISTEMA VEIKIA <span style="opacity:.35">/</span> AUTO REFRESH 10S</div>
+</nav>
+<header class="hero">
+ <div><div class="eyebrow">SERVERIŲ VALDYMO SKYDAS</div><h1>Tavo serveriai.<br>Viskas vienoje vietoje.</h1><p>Stebėk serverių būseną, žaidėjus ir našumą realiuoju laiku.</p></div>
+ <div class="clock"><strong id="clock">--:--:--</strong>VIETINIS LAIKAS</div>
+</header>
+<section class="stats">
+ <div class="summary"><label>Stebimi serveriai</label><b id="total">0</b><small>Viso sąraše</small></div>
+ <div class="summary"><label>Prisijungę</label><b id="online">0</b><small>Serveriai veikia</small></div>
+ <div class="summary"><label>Žaidėjai internete</label><b id="players">0</b><small>Visuose serveriuose</small></div>
+</section>
+<form class="addbar" id="addForm">
+ <div class="inputwrap"><span>＋</span><input id="address" autocomplete="off" placeholder="Įvesk serverio IP arba IP:PORT (pvz. 123.123.123.123:27015)" required></div>
+ <button class="btn btn-primary" type="submit">PRIDĖTI SERVERĮ</button>
+ <button class="btn btn-quiet" type="button" id="refresh">↻ ATNAUJINTI</button>
+</form>
+<div class="sectionhead"><h2>Stebimi serveriai <span id="count">(0)</span></h2><div class="updated" id="updated">LAUKIAMA DUOMENŲ</div></div>
+<section class="grid" id="servers"></section>
+<div class="note">DUOMENYS ATNAUJINAMI KAS 10 SEKUNDŽIŲ · SERVERIŲ SĄRAŠAS SAUGOMAS ŠIOJE NARŠYKLĖJE<br>Jei serveris neatsako, patikrink IP adresą ir žaidimo query prievadą. Numatyta reikšmė: 27015.</div>
+</div>
+<script>
+const KEY="cs16-monitor-addresses-v1";
+let addresses=JSON.parse(localStorage.getItem(KEY)||"[]"), latest={};
+const root=document.getElementById("servers");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function save(){localStorage.setItem(KEY,JSON.stringify(addresses))}
+function updateSummary(){
+ document.getElementById("total").textContent=addresses.length;
+ const data=Object.values(latest);
+ document.getElementById("online").textContent=data.filter(x=>x.ok).length;
+ document.getElementById("players").textContent=data.filter(x=>x.ok).reduce((n,x)=>n+x.players,0);
+ document.getElementById("count").textContent=`(${addresses.length})`;
+}
+function renderLoading(){
+ root.innerHTML=addresses.length?addresses.map((a,i)=>`<article class="server" id="server-${i}"><div class="server-title">${esc(a)}</div><p class="muted">Gaunama serverio informacija…</p></article>`).join(""):`<div class="empty"><b>Kol kas nėra pridėtų serverių</b>Įvesk CS 1.6 serverio IP aukščiau ir spausk „Pridėti serverį“.</div>`;
+ updateSummary();
+}
+function renderCard(d,address,index){
+ const card=document.getElementById(`server-${index}`);if(!card)return;
+ if(!d.ok){
+  card.innerHTML=`<div class="server-top"><div><div class="server-title">${esc(address)}</div><div class="server-ip">SERVERIO BŪSENA</div></div><span class="pill off">OFFLINE</span></div><div class="playerline">${esc(d.error||"Serveris nepasiekiamas.")}</div><div class="cardfoot"><span class="checked">TIKRINTA ${new Date(d.checkedAt).toLocaleTimeString()}</span><button class="remove" data-remove="${index}">PAŠALINTI ×</button></div>`;
+  return;
+ }
+ const playerNames=d.playersList.length?d.playersList.map(p=>`${esc(p.name)} <span class="muted">(${p.score})</span>`).join("　·　"):'<span class="muted">Šiuo metu žaidėjų nėra</span>';
+ card.innerHTML=`<div class="server-top"><div><div class="server-title">${esc(d.name)}</div><div class="server-ip">${esc(d.address)}</div></div><span class="pill">ONLINE</span></div>
+ <div class="metrics"><div class="metric"><strong>${d.players}<span style="display:inline;color:#71839a;font-size:12px"> / ${d.maxPlayers}</span></strong><span>Žaidėjai</span></div><div class="metric"><strong>${d.ping==null?"—":Math.round(d.ping)+"<small style='font-size:10px'> ms</small>"}</strong><span>Ping</span></div><div class="metric"><strong>${d.password?"TAIP":"NE"}</strong><span>Slaptažodis</span></div></div>
+ <div class="mapline"><span>AKTYVUS ŽEMĖLAPIS</span><b>${esc(d.map)}</b></div><div class="playerline">${playerNames}</div>
+ <div class="cardfoot"><span class="checked">ATNAUJINTA ${new Date(d.checkedAt).toLocaleTimeString()}</span><button class="remove" data-remove="${index}">PAŠALINTI ×</button></div>`;
+}
+let busy=false;
+async function refreshAll(){
+ if(busy)return;busy=true;document.getElementById("updated").textContent="ATNAUJINAMA…";renderLoading();
+ await Promise.all(addresses.map(async(address,index)=>{
+  try{const r=await fetch("/api/query",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({address})});const d=await r.json();latest[address]=d;renderCard(d,address,index)}
+  catch(e){const d={ok:false,error:"Nepavyko susisiekti su stebėjimo paslauga.",checkedAt:new Date().toISOString()};latest[address]=d;renderCard(d,address,index)}
+ }));
+ updateSummary();document.getElementById("updated").textContent="PASKUTINIS ATNAUJINIMAS "+new Date().toLocaleTimeString();busy=false;
+}
+document.getElementById("addForm").addEventListener("submit",e=>{
+ e.preventDefault();const input=document.getElementById("address"),a=input.value.trim();
+ if(!/^[a-zA-Z0-9.-]+(?::\d{1,5})?$/.test(a)){alert("Patikrink IP adresą ir prievadą.");return}
+ if(!addresses.includes(a)){addresses.push(a);save()}input.value="";refreshAll();
+});
+root.addEventListener("click",e=>{const b=e.target.closest("[data-remove]");if(b){addresses.splice(Number(b.dataset.remove),1);save();delete latest[b.dataset.remove];refreshAll()}});
+document.getElementById("refresh").addEventListener("click",refreshAll);
+function tick(){document.getElementById("clock").textContent=new Date().toLocaleTimeString("lt-LT")}
+tick();setInterval(tick,1000);if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
+refreshAll();setInterval(refreshAll,10000);
+</script>
+</body></html>
